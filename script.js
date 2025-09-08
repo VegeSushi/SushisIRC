@@ -45,6 +45,8 @@ send.onclick = function(){
         socket.send(`PRIVMSG ${currentChannel} :${text}`);
         chat.innerHTML += `<p id="you">&lt;${uname}&gt; ${text}</p>`;
     }
+
+    chat.scrollTop = chat.scrollHeight;
 };
 
 bar.innerHTML = `Sushi's IRC - ${currentChannel}@${ip}`;
