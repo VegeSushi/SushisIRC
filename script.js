@@ -71,29 +71,40 @@ socket.addEventListener("message", (event) => {
         const topicIndex = msg.indexOf(" :");
         const topic = msg.slice(topicIndex + 2);
 
-        chat.innerHTML += `<p id="log">#${channel} (${users} users): ${topic}</p>`;
+        chat.innerHTML += `<p id="log">${channel} (${users} users): ${topic}</p>`;
     }
 
-    if (msg.includes(" 323 ")) {
-        chat.innerHTML += "<p id=\"log\">End of channel list</p>";
-    }
-
-    if (msg.includes(" 403 ")) {
+    if (msg.startsWith(":")) {
         const parts = msg.split(" ");
-        const channel = parts[3];
-        chat.innerHTML += `<p id="error">Channel not found: ${channel}</p>`;
-    }
 
-    if (msg.includes(" 433 ")) {
-        const parts = msg.split(" ");
-        const nick = parts[3];
-        chat.innerHTML += `<p id="error">Nickname already in use: ${nick}</p>`;
-    }
+        if (msg.includes(" 323 ")) {
+            chat.innerHTML += "<p id=\"log\">End of channel list</p>";
+        }
 
-    if (msg.includes(" 401 ")) {
-        const parts = msg.split(" ");
-        const target = parts[3];
-        chat.innerHTML += `<p id="error">User not found: ${target}</p>`;
+        if (msg.includes(" 403 ")) {
+            chat.innerHTML += `<p id="error">Channel not found: ${channel}</p>`;
+        }
+
+        if (msg.includes(" 433 ")) {
+            const nick = parts[3];
+            chat.innerHTML += `<p id="error">Nickname already in use: ${nick}</p>`;
+        }
+
+        if (msg.includes(" 401 ")) {
+            const target = parts[3];
+            chat.innerHTML += `<p id="error">User not found: ${target}</p>`;
+        }
+
+        if (msg.includes(" 421 ")) {
+            const unkcommand = parts[3];
+            const desc = msg.substring(msg.indexOf(unkcommand) + unkcommand.length).trim();
+            chat.innerHTML += `<p id="error">${unkcommand} - ${desc}</p>`;
+        }
+
+        if (msg.includes(" 372 ")) {
+            const motd = msg.split(":-")[1]?.trim() || "";
+            chat.innerHTML += `<p id="log">${motd}</p>`;
+        }
     }
     
     if (msg.includes("PRIVMSG")) {
